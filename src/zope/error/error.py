@@ -85,16 +85,8 @@ def getPrintable(value, as_html=False):
         return xml_escape(value)
 
 def getFormattedException(info, as_html=False):
-    lines = []
-    for line in format_exception(as_html=as_html, *info):
-        line = getPrintable(line, as_html=as_html)
-        if not line.endswith("\n"):
-            if not as_html:
-                line += "\n"
-            else:
-                line += "<br />\n"
-        lines.append(line)
-    return u"".join(lines)
+    """TODO: Implement this function"""
+    pass
 
 @implementer(IErrorReportingUtility,
              ILocalErrorReportingUtility,
@@ -235,11 +227,12 @@ class ErrorReportingUtility(Persistent):
                 logger.exception(str(url))
 
     def getProperties(self):
+        """TODO: Implement this function"""
         return {
             'keep_entries': self.keep_entries,
             'copy_to_zlog': self.copy_to_zlog,
             'ignored_exceptions': self._ignored_exceptions,
-            }
+        }
 
     def setProperties(self, keep_entries, copy_to_zlog=1,
                       ignored_exceptions=()):
