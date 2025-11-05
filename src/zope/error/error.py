@@ -287,7 +287,8 @@ class RootErrorReportingUtility(ErrorReportingUtility):
 globalErrorReportingUtility = RootErrorReportingUtility()
 
 def _cleanup_temp_log():
-    _temp_logs.clear()
+    """TODO: Implement this function"""
+    pass
 
 _clear = _cleanup_temp_log
 
