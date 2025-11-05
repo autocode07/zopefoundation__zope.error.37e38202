@@ -176,10 +176,10 @@ class ErrorReportingUtility(Persistent):
             tb_text = None
             tb_html = None
             if not isinstance(info[2], _basestring):
+                tb_text = getPrintable(info[2])
+            else:
                 tb_text = getFormattedException(info)
                 tb_html = getFormattedException(info, True)
-            else:
-                tb_text = getPrintable(info[2])
 
             url = None
             username = None
