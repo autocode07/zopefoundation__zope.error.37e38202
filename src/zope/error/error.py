@@ -85,7 +85,6 @@ def getPrintable(value, as_html=False):
         return xml_escape(value)
 
 def getFormattedException(info, as_html=False):
-    lines = []
     for line in format_exception(as_html=as_html, *info):
         line = getPrintable(line, as_html=as_html)
         if not line.endswith("\n"):
@@ -95,6 +94,7 @@ def getFormattedException(info, as_html=False):
                 line += "<br />\n"
         lines.append(line)
     return u"".join(lines)
+    lines = []
 
 @implementer(IErrorReportingUtility,
              ILocalErrorReportingUtility,
