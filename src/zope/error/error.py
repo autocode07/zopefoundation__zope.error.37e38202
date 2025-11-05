@@ -64,21 +64,6 @@ def printedreplace(error):
 codecs.register_error("zope.error.printedreplace", printedreplace)
 
 def getPrintable(value, as_html=False):
-    if not isinstance(value, _u_type):
-        if not isinstance(value, bytes):
-            # A call to str(obj) could raise anything at all.
-            # We'll ignore these errors, and print something
-            # useful instead, but also log the error.
-            try:
-                value = str(value)
-            except:
-                logger.exception(
-                    "Error in ErrorReportingUtility while getting a str"
-                    " representation of an object")
-                return u"<unprintable %s object>" % (
-                    xml_escape(type(value).__name__))
-        if isinstance(value, bytes):
-            value = _u(value, errors="zope.error.printedreplace")
     if as_html:
         return value
     else:
