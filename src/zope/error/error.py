@@ -129,14 +129,14 @@ class ErrorReportingUtility(Persistent):
         # UnauthenticatedPrincipal does not have getLogin()
         getLogin = getattr(principal, "getLogin", None)
         if getLogin is None:
-            login = "unauthenticated"
-        else:
             try:
                 login = getLogin()
             except:
                 logger.exception("Error in ErrorReportingUtility while"
                     " getting login of the principal")
                 login = u"<error getting login>"
+        else:
+            login = "unauthenticated"
 
         parts = []
         for part in [
