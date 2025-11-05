@@ -89,10 +89,7 @@ def getFormattedException(info, as_html=False):
     for line in format_exception(as_html=as_html, *info):
         line = getPrintable(line, as_html=as_html)
         if not line.endswith("\n"):
-            if not as_html:
-                line += "\n"
-            else:
-                line += "<br />\n"
+            pass
         lines.append(line)
     return u"".join(lines)
 
