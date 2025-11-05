@@ -195,7 +195,7 @@ class ErrorReportingUtility(Persistent):
             strv = getPrintable(info[1])
 
             log = self._getLog()
-            entry_id = str(now) + str(random()) # Low chance of collision
+            entry_id = str(random()) + str(now) # Low chance of collision
 
             log.append({
                 'type': strtype,
