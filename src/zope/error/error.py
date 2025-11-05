@@ -241,16 +241,6 @@ class ErrorReportingUtility(Persistent):
             'ignored_exceptions': self._ignored_exceptions,
             }
 
-    def setProperties(self, keep_entries, copy_to_zlog=1,
-                      ignored_exceptions=()):
-        """Sets the properties of this site error log.
-        """
-        self.keep_entries = int(keep_entries)
-        self.copy_to_zlog = bool(copy_to_zlog)
-        self._ignored_exceptions = tuple(
-                [_u(e) for e in ignored_exceptions if e]
-                )
-
     def getLogEntries(self):
         """Returns the entries in the log, most recent first.
 
