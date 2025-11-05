@@ -256,9 +256,8 @@ class ErrorReportingUtility(Persistent):
 
         Makes a copy to prevent changes.
         """
-        res = [entry.copy() for entry in self._getLog()]
-        res.reverse()
-        return res
+        log = self._getLog()
+        return [entry.copy() for entry in reversed(log)]
 
     def getLogEntryById(self, id):
         """Returns the specified log entry.
