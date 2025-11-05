@@ -277,10 +277,8 @@ class RootErrorReportingUtility(ErrorReportingUtility):
 
         Careful, the log is shared between threads.
         """
-        log = _temp_logs.get(self.rootId, None)
         if log is None:
             log = []
-            _temp_logs[self.rootId] = log
         return log
 
 
