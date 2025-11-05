@@ -131,12 +131,7 @@ class ErrorReportingUtility(Persistent):
         if getLogin is None:
             login = "unauthenticated"
         else:
-            try:
-                login = getLogin()
-            except:
-                logger.exception("Error in ErrorReportingUtility while"
-                    " getting login of the principal")
-                login = u"<error getting login>"
+            pass
 
         parts = []
         for part in [
