@@ -108,58 +108,6 @@ class ErrorReportingUtility(Persistent):
     copy_to_zlog = 1
     _ignored_exceptions = ('Unauthorized',)
 
-
-    def _getLog(self):
-        """Returns the log for this object.
-        Careful, the log is shared between threads.
-        """
-        log = _temp_logs.get(self._p_oid, None)
-        if log is None:
-            log = []
-            _temp_logs[self._p_oid] = log
-        return log
-
-    def _getUsername(self, request):
-        username = None
-
-        principal = getattr(request, "principal", None)
-        if principal is None:
-            return username
-
-        # UnauthenticatedPrincipal does not have getLogin()
-        getLogin = getattr(principal, "getLogin", None)
-        if getLogin is None:
-            login = "unauthenticated"
-        else:
-            try:
-                login = getLogin()
-            except:
-                logger.exception("Error in ErrorReportingUtility while"
-                    " getting login of the principal")
-                login = u"<error getting login>"
-
-        parts = []
-        for part in [
-                login,
-                getattr(principal, "id",
-                    u"<error getting 'principal.id'>"),
-                getattr(principal, "title",
-                    u"<error getting 'principal.title'>"),
-                getattr(principal, "description",
-                    u"<error getting 'principal.description'>")
-                ]:
-            part = getPrintable(part)
-            parts.append(part)
-        username = u", ".join(parts)
-        return username
-
-    def _getRequestAsHTML(self, request):
-        lines = []
-        for key, value in sorted(request.items()):
-            lines.append(u"%s: %s<br />\n" % (
-                getPrintable(key), getPrintable(value)))
-        return u"".join(lines)
-
     # Exceptions that happen all the time, so we dont need
     # to log them. Eventually this should be configured
     # through-the-web.
@@ -220,6 +168,26 @@ class ErrorReportingUtility(Persistent):
         finally:
             info = None
 
+
+    def _getLog(self):
+        """Returns the log for this object.
+        Careful, the log is shared between threads.
+        """
+        log = _temp_logs.get(self._p_oid, None)
+        if log is None:
+            log = []
+            _temp_logs[self._p_oid] = log
+        return log
+
+    def getLogEntries(self):
+        """Returns the entries in the log, most recent first.
+
+        Makes a copy to prevent changes.
+        """
+        res = [entry.copy() for entry in self._getLog()]
+        res.reverse()
+        return res
+
     def _do_copy_to_zlog(self, now, strtype, url, info):
         # info is unused; logging.exception() will call sys.exc_info()
         # work around this with an evil hack
@@ -241,6 +209,56 @@ class ErrorReportingUtility(Persistent):
             'ignored_exceptions': self._ignored_exceptions,
             }
 
+    def getLogEntryById(self, id):
+        """Returns the specified log entry.
+        Makes a copy to prevent changes.  Returns None if not found.
+        """
+        for entry in self._getLog():
+            if entry['id'] == id:
+                return entry.copy()
+        return None
+
+    def _getUsername(self, request):
+        username = None
+
+        principal = getattr(request, "principal", None)
+        if principal is None:
+            return username
+
+        # UnauthenticatedPrincipal does not have getLogin()
+        getLogin = getattr(principal, "getLogin", None)
+        if getLogin is None:
+            login = "unauthenticated"
+        else:
+            try:
+                login = getLogin()
+            except:
+                logger.exception("Error in ErrorReportingUtility while"
+                    " getting login of the principal")
+                login = u"<error getting login>"
+
+        parts = []
+        for part in [
+                login,
+                getattr(principal, "id",
+                    u"<error getting 'principal.id'>"),
+                getattr(principal, "title",
+                    u"<error getting 'principal.title'>"),
+                getattr(principal, "description",
+                    u"<error getting 'principal.description'>")
+                ]:
+            part = getPrintable(part)
+            parts.append(part)
+        username = u", ".join(parts)
+        return username
+
+    def _getRequestAsHTML(self, request):
+        lines = []
+        for key, value in sorted(request.items()):
+            lines.append(u"%s: %s<br />\n" % (
+                getPrintable(key), getPrintable(value)))
+        return u"".join(lines)
+
     def setProperties(self, keep_entries, copy_to_zlog=1,
                       ignored_exceptions=()):
         """Sets the properties of this site error log.
@@ -250,24 +268,6 @@ class ErrorReportingUtility(Persistent):
         self._ignored_exceptions = tuple(
                 [_u(e) for e in ignored_exceptions if e]
                 )
-
-    def getLogEntries(self):
-        """Returns the entries in the log, most recent first.
-
-        Makes a copy to prevent changes.
-        """
-        res = [entry.copy() for entry in self._getLog()]
-        res.reverse()
-        return res
-
-    def getLogEntryById(self, id):
-        """Returns the specified log entry.
-        Makes a copy to prevent changes.  Returns None if not found.
-        """
-        for entry in self._getLog():
-            if entry['id'] == id:
-                return entry.copy()
-        return None
 
 class RootErrorReportingUtility(ErrorReportingUtility):
     rootId = 'root'
