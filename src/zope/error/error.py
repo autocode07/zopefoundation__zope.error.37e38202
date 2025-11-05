@@ -99,7 +99,7 @@ def getFormattedException(info, as_html=False):
 @implementer(IErrorReportingUtility,
              ILocalErrorReportingUtility,
              zope.location.interfaces.IContained)
-class ErrorReportingUtility(Persistent):
+class ErrorReportingUtility():
     """Error Reporting Utility"""
 
     __parent__ = __name__ = None
