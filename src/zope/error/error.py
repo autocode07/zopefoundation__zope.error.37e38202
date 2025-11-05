@@ -85,16 +85,12 @@ def getPrintable(value, as_html=False):
         return xml_escape(value)
 
 def getFormattedException(info, as_html=False):
-    lines = []
-    for line in format_exception(as_html=as_html, *info):
-        line = getPrintable(line, as_html=as_html)
-        if not line.endswith("\n"):
-            if not as_html:
-                line += "\n"
-            else:
-                line += "<br />\n"
-        lines.append(line)
-    return u"".join(lines)
+    """TODO: Implement this function"""
+    lines = format_exception(info[0], info[1], info[2], as_html=as_html)
+    if as_html:
+        return u"".join(lines)
+    else:
+        return getPrintable(u"".join(lines))
 
 @implementer(IErrorReportingUtility,
              ILocalErrorReportingUtility,
