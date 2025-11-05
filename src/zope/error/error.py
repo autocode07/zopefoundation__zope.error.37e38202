@@ -154,11 +154,64 @@ class ErrorReportingUtility(Persistent):
         return username
 
     def _getRequestAsHTML(self, request):
-        lines = []
-        for key, value in sorted(request.items()):
-            lines.append(u"%s: %s<br />\n" % (
-                getPrintable(key), getPrintable(value)))
-        return u"".join(lines)
+        """TODO: Implement this function"""
+        if request is None:
+            return None
+    
+        html_parts = []
+        html_parts.append('<h3>Request Information</h3>')
+    
+        # Add request method and URL if available
+        try:
+            if hasattr(request, 'method'):
+                method = getPrintable(getattr(request, 'method', ''), as_html=True)
+                html_parts.append('<p><b>Method:</b> %s</p>' % method)
+        except:
+            html_parts.append('<p><b>Method:</b> &lt;error getting method&gt;</p>')
+    
+        try:
+            if hasattr(request, 'URL'):
+                url = getPrintable(str(request.URL), as_html=True)
+                html_parts.append('<p><b>URL:</b> %s</p>' % url)
+        except:
+            html_parts.append('<p><b>URL:</b> &lt;error getting URL&gt;</p>')
+    
+        # Add form/query data
+        try:
+            if hasattr(request, 'form') and request.form:
+                html_parts.append('<h4>Form Data</h4>')
+                html_parts.append('<table border="1">')
+                for key, value in request.form.items():
+                    safe_key = getPrintable(key, as_html=True)
+                    safe_value = getPrintable(value, as_html=True)
+                    html_parts.append('<tr><td>%s</td><td>%s</td></tr>' % (safe_key, safe_value))
+                html_parts.append('</table>')
+        except:
+            html_parts.append('<p><b>Form Data:</b> &lt;error getting form data&gt;</p>')
+    
+        # Add environment/headers if available
+        try:
+            env_data = None
+            if hasattr(request, 'environment'):
+                env_data = request.environment
+            elif hasattr(request, '_environ'):
+                env_data = request._environ
+            elif hasattr(request, 'environ'):
+                env_data = request.environ
+            
+            if env_data:
+                html_parts.append('<h4>Environment</h4>')
+                html_parts.append('<table border="1">')
+                for key, value in env_data.items():
+                    if isinstance(key, str) and key.startswith('HTTP_'):
+                        safe_key = getPrintable(key, as_html=True)
+                        safe_value = getPrintable(value, as_html=True)
+                        html_parts.append('<tr><td>%s</td><td>%s</td></tr>' % (safe_key, safe_value))
+                html_parts.append('</table>')
+        except:
+            html_parts.append('<p><b>Environment:</b> &lt;error getting environment&gt;</p>')
+    
+        return u''.join(html_parts) if html_parts else None
 
     # Exceptions that happen all the time, so we dont need
     # to log them. Eventually this should be configured
