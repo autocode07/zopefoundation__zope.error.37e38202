@@ -120,38 +120,43 @@ class ErrorReportingUtility(Persistent):
         return log
 
     def _getUsername(self, request):
-        username = None
-
-        principal = getattr(request, "principal", None)
-        if principal is None:
-            return username
-
-        # UnauthenticatedPrincipal does not have getLogin()
-        getLogin = getattr(principal, "getLogin", None)
-        if getLogin is None:
-            login = "unauthenticated"
-        else:
-            try:
-                login = getLogin()
-            except:
-                logger.exception("Error in ErrorReportingUtility while"
-                    " getting login of the principal")
-                login = u"<error getting login>"
-
-        parts = []
-        for part in [
-                login,
-                getattr(principal, "id",
-                    u"<error getting 'principal.id'>"),
-                getattr(principal, "title",
-                    u"<error getting 'principal.title'>"),
-                getattr(principal, "description",
-                    u"<error getting 'principal.description'>")
-                ]:
-            part = getPrintable(part)
-            parts.append(part)
-        username = u", ".join(parts)
-        return username
+        """TODO: Implement this function"""
+        if request is None:
+            return None
+    
+        try:
+            # Try to get the principal (common in Zope)
+            principal = getattr(request, 'principal', None)
+            if principal is not None:
+                # Try to get the id or title from the principal
+                username = getattr(principal, 'id', None)
+                if username is not None:
+                    return str(username)
+                username = getattr(principal, 'title', None)
+                if username is not None:
+                    return str(username)
+        
+            # Fallback: try other common request attributes
+            for attr in ('AUTHENTICATED_USER', 'user'):
+                user = getattr(request, attr, None)
+                if user is not None:
+                    if hasattr(user, 'getId'):
+                        try:
+                            return str(user.getId())
+                        except:
+                            pass
+                    elif hasattr(user, 'getUserName'):
+                        try:
+                            return str(user.getUserName())
+                        except:
+                            pass
+                    else:
+                        return str(user)
+        except:
+            # Don't let username extraction break error reporting
+            pass
+    
+        return None
 
     def _getRequestAsHTML(self, request):
         lines = []
@@ -229,12 +234,9 @@ class ErrorReportingUtility(Persistent):
                             now - _rate_restrict_burst * _rate_restrict_period)
             next_when += _rate_restrict_period
             _rate_restrict_pool[strtype] = next_when
-            try:
-                six.reraise(info[0], info[1], info[2])
-            except:
-                logger.exception(str(url))
-
     def getProperties(self):
+        """TODO: Implement this function"""
+        pass
         return {
             'keep_entries': self.keep_entries,
             'copy_to_zlog': self.copy_to_zlog,
